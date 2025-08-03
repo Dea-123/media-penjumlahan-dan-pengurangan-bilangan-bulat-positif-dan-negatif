@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembelajaran Bilangan Bulat</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0;
+        }
+        .counter-container {
+            min-height: 200px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            background-color: #fff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+        }
+        .counter {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: white;
+            transition: all 0.5s ease-in-out;
+            transform: scale(1);
+        }
+        .positive {
+            background-color: #3b82f6; /* Blue */
+        }
+        .negative {
+            background-color: #ef4444; /* Red */
+        }
+        .fade-out {
+            opacity: 0;
+            transform: scale(0.5);
+        }
+        .counter-label {
+            margin-top: 1rem;
+            font-weight: 500;
+            color: #4b5563;
+            text-align: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-xl w-full max-w-2xl">
+        <h1 class="text-3xl font-bold text-center text-slate-800 mb-2">Pembelajaran Bilangan Bulat</h1>
+        <p class="text-center text-slate-600 mb-6">Visualisasikan penjumlahan dan pengurangan menggunakan kepingan.</p>
+
+        <!-- Bagian Input dan Kontrol -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="flex flex-col">
+                <label for="number1" class="text-sm font-medium text-slate-700">Bilangan Pertama:</label>
+                <input type="number" id="number1" value="3" class="mt-1 p-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+            </div>
+            <div class="flex flex-col">
+                <label for="number2" class="text-sm font-medium text-slate-700">Bilangan Kedua:</label>
+                <input type="number" id="number2" value="-5" class="mt-1 p-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+            <div class="flex items-center gap-2">
+                <input type="radio" id="addition" name="operation" value="addition" checked class="text-blue-600 focus:ring-blue-500">
+                <label for="addition" class="font-medium text-slate-700">Penjumlahan (+)</label>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="radio" id="subtraction" name="operation" value="subtraction" class="text-blue-600 focus:ring-blue-500">
+                <label for="subtraction" class="font-medium text-slate-700">Pengurangan (-)</label>
+            </div>
+        </div>
+
+        <button id="startButton" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg shadow-lg transform transition-all duration-300 ease-in-out hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
+            Mulai Visualisasi
+        </button>
+        
+        <div class="mt-8 flex flex-col items-center">
+            <div id="counterContainer" class="counter-container">
+                <p class="text-slate-400">Tekan "Mulai Visualisasi" untuk memulai.</p>
+            </div>
+        </div>
+
+        <!-- Bagian Hasil -->
+        <div id="resultBox" class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200 text-center hidden">
+            <h3 class="text-xl font-semibold text-slate-800">Hasil:</h3>
+            <p id="equationDisplay" class="text-2xl font-bold text-blue-600 my-2"></p>
+            <p id="resultDisplay" class="text-3xl font-extrabold text-blue-800"></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const startButton = document.getElementById('startButton');
+            const number1Input = document.getElementById('number1');
+            const number2Input = document.getElementById('number2');
+            const additionRadio = document.getElementById('addition');
+            const counterContainer = document.getElementById('counterContainer');
+            const resultBox = document.getElementById('resultBox');
+            const equationDisplay = document.getElementById('equationDisplay');
+            const resultDisplay = document.getElementById('resultDisplay');
+
+            // Fungsi untuk membuat kepingan (counter)
+            function createCounter(type) {
+                const counter = document.createElement('div');
+                counter.className = `counter ${type === 'positive' ? 'positive' : 'negative'}`;
+                counter.textContent = type === 'positive' ? '+' : '-';
+                return counter;
+            }
+
+            // Fungsi untuk menganimasikan visualisasi
+            async function animateVisualization(num1, num2, operation) {
+                counterContainer.innerHTML = ''; // Hapus visualisasi sebelumnya
+                resultBox.classList.add('hidden');
+                
+                let combinedNumbers;
+                let operatorSymbol;
+
+                if (operation === 'addition') {
+                    // Penjumlahan: gabungkan kepingan dari kedua bilangan
+                    combinedNumbers = {
+                        pos: Math.abs(num1) + Math.max(0, num2),
+                        neg: Math.abs(num1) + Math.max(0, -num2)
+                    };
+                    operatorSymbol = '+';
+                } else {
+                    // Pengurangan: ubah num2 menjadi kebalikannya, lalu gabungkan
+                    const num2_opposite = -num2;
+                    combinedNumbers = {
+                        pos: Math.abs(num1) + Math.max(0, num2_opposite),
+                        neg: Math.abs(num1) + Math.max(0, -num2_opposite)
+                    };
+                    operatorSymbol = '-';
+                }
+                
+                // Menampilkan kepingan pertama
+                if (num1 !== 0) {
+                    const label1 = document.createElement('p');
+                    label1.className = 'counter-label';
+                    label1.textContent = `Visualisasi bilangan pertama: ${num1}`;
+                    counterContainer.appendChild(label1);
+                    const group1 = document.createElement('div');
+                    group1.className = 'flex flex-wrap gap-2 justify-center';
+                    const num1Abs = Math.abs(num1);
+                    for (let i = 0; i < num1Abs; i++) {
+                        group1.appendChild(createCounter(num1 > 0 ? 'positive' : 'negative'));
+                    }
+                    counterContainer.appendChild(group1);
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                }
+
+                // Menampilkan kepingan kedua
+                let effectiveNum2 = operation === 'addition' ? num2 : -num2;
+                if (effectiveNum2 !== 0) {
+                    const label2 = document.createElement('p');
+                    label2.className = 'counter-label';
+                    label2.textContent = `Menggabungkan dengan bilangan kedua: ${effectiveNum2}`;
+                    counterContainer.appendChild(label2);
+                    const group2 = document.createElement('div');
+                    group2.className = 'flex flex-wrap gap-2 justify-center';
+                    const num2Abs = Math.abs(effectiveNum2);
+                    for (let i = 0; i < num2Abs; i++) {
+                        group2.appendChild(createCounter(effectiveNum2 > 0 ? 'positive' : 'negative'));
+                    }
+                    counterContainer.appendChild(group2);
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                }
+
+                // Menghilangkan pasangan nol
+                const posCounters = Array.from(counterContainer.querySelectorAll('.positive'));
+                const negCounters = Array.from(counterContainer.querySelectorAll('.negative'));
+                const pairsToEliminate = Math.min(posCounters.length, negCounters.length);
+
+                if (pairsToEliminate > 0) {
+                    const label3 = document.createElement('p');
+                    label3.className = 'counter-label';
+                    label3.textContent = `Menghilangkan ${pairsToEliminate} pasangan nol...`;
+                    counterContainer.appendChild(label3);
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    for (let i = 0; i < pairsToEliminate; i++) {
+                        posCounters[i].classList.add('fade-out');
+                        negCounters[i].classList.add('fade-out');
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    posCounters.forEach(c => c.classList.remove('fade-out'));
+                    negCounters.forEach(c => c.classList.remove('fade-out'));
+                    
+                    counterContainer.innerHTML = '';
+                    
+                    const label4 = document.createElement('p');
+                    label4.className = 'counter-label';
+                    label4.textContent = `Hasil setelah menghilangkan pasangan nol:`;
+                    counterContainer.appendChild(label4);
+                    const finalGroup = document.createElement('div');
+                    finalGroup.className = 'flex flex-wrap gap-2 justify-center';
+                    
+                    const remainingPos = posCounters.length - pairsToEliminate;
+                    const remainingNeg = negCounters.length - pairsToEliminate;
+                    
+                    for (let i = 0; i < remainingPos; i++) {
+                        finalGroup.appendChild(createCounter('positive'));
+                    }
+                    for (let i = 0; i < remainingNeg; i++) {
+                        finalGroup.appendChild(createCounter('negative'));
+                    }
+                    if (remainingPos === 0 && remainingNeg === 0) {
+                        const zeroLabel = document.createElement('p');
+                        zeroLabel.textContent = '0';
+                        zeroLabel.className = 'text-3xl font-bold text-slate-800';
+                        finalGroup.appendChild(zeroLabel);
+                    }
+                    counterContainer.appendChild(finalGroup);
+                } else {
+                    counterContainer.innerHTML = '';
+                    const label = document.createElement('p');
+                    label.className = 'counter-label';
+                    label.textContent = `Visualisasi akhir:`;
+                    counterContainer.appendChild(label);
+                    
+                    const finalGroup = document.createElement('div');
+                    finalGroup.className = 'flex flex-wrap gap-2 justify-center';
+                    
+                    const num1Abs = Math.abs(num1);
+                    for (let i = 0; i < num1Abs; i++) {
+                        finalGroup.appendChild(createCounter(num1 > 0 ? 'positive' : 'negative'));
+                    }
+                    const num2Abs = Math.abs(effectiveNum2);
+                    for (let i = 0; i < num2Abs; i++) {
+                        finalGroup.appendChild(createCounter(effectiveNum2 > 0 ? 'positive' : 'negative'));
+                    }
+                    counterContainer.appendChild(finalGroup);
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                let finalResult;
+                if (operation === 'addition') {
+                    finalResult = num1 + num2;
+                } else {
+                    finalResult = num1 - num2;
+                }
+
+                // Tampilkan hasil akhir
+                equationDisplay.textContent = `${num1} ${operatorSymbol} (${num2}) =`;
+                resultDisplay.textContent = finalResult;
+                resultBox.classList.remove('hidden');
+            }
+
+            // Event listener untuk tombol "Mulai"
+            startButton.addEventListener('click', () => {
+                const num1 = parseInt(number1Input.value);
+                const num2 = parseInt(number2Input.value);
+                const operation = additionRadio.checked ? 'addition' : 'subtraction';
+
+                if (isNaN(num1) || isNaN(num2)) {
+                    // Gunakan modal kustom sebagai ganti alert
+                    const message = "Mohon masukkan angka yang valid.";
+                    const modal = document.createElement('div');
+                    modal.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex justify-center items-center';
+                    modal.innerHTML = `
+                        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full mx-4">
+                            <h2 class="text-xl font-bold mb-4">Peringatan</h2>
+                            <p>${message}</p>
+                            <div class="mt-4 flex justify-end">
+                                <button class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600" onclick="this.parentElement.parentElement.parentElement.remove()">OK</button>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+                    return;
+                }
+
+                animateVisualization(num1, num2, operation);
+            });
+        });
+    </script>
+</body>
+</html>
